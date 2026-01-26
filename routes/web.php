@@ -45,13 +45,12 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/account', [App\Http\Controllers\AccountController::class, 'update'])->name('account.update');
 
     // Addresses
-    // Addresses
-Route::get('/addresses', [App\Http\Controllers\AddressController::class, 'index'])->name('addresses');
-Route::get('/addresses/create', [App\Http\Controllers\AddressController::class, 'create'])->name('addresses.create'); // Add this line
-Route::post('/addresses', [App\Http\Controllers\AddressController::class, 'store'])->name('addresses.store');
-Route::put('/addresses/{id}', [App\Http\Controllers\AddressController::class, 'update'])->name('addresses.update');
-Route::delete('/addresses/{id}', [App\Http\Controllers\AddressController::class, 'destroy'])->name('addresses.destroy');
-Route::put('/addresses/{id}/set-default', [App\Http\Controllers\AddressController::class, 'setDefault'])->name('addresses.set-default');
+    Route::get('/addresses', [App\Http\Controllers\AddressController::class, 'index'])->name('addresses');
+    Route::get('/addresses/create', [App\Http\Controllers\AddressController::class, 'create'])->name('addresses.create');
+    Route::post('/addresses', [App\Http\Controllers\AddressController::class, 'store'])->name('addresses.store');
+    Route::put('/addresses/{id}', [App\Http\Controllers\AddressController::class, 'update'])->name('addresses.update');
+    Route::delete('/addresses/{id}', [App\Http\Controllers\AddressController::class, 'destroy'])->name('addresses.destroy');
+    Route::put('/addresses/{id}/set-default', [App\Http\Controllers\AddressController::class, 'setDefault'])->name('addresses.set-default');
 
     // Cart Management
     Route::get('/cart', [App\Http\Controllers\CartController::class, 'index'])->name('cart');
@@ -63,8 +62,10 @@ Route::put('/addresses/{id}/set-default', [App\Http\Controllers\AddressControlle
     Route::post('/cart/remove-coupon', [App\Http\Controllers\CartController::class, 'removeCoupon'])->name('cart.remove-coupon');
 
     // Checkout
-    Route::get('/checkout', [App\Http\Controllers\CheckoutController::class, 'index'])->name('checkout');
-    Route::post('/checkout', [App\Http\Controllers\CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/checkout', function () {
+        return view('user.checkout');
+    })->name('checkout');
+    Route::get('/order/confirmation/{id}', \App\Livewire\ConfirmationComponent::class)->name('order.confirmation');
     Route::get('/order/confirm/{id}', [App\Http\Controllers\OrderController::class, 'show'])->name('order.confirm');
 
     // Order Management

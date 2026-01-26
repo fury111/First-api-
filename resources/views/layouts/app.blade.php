@@ -149,6 +149,7 @@
         }
     </style>
     
+    @livewireStyles
     @stack('styles')
 </head>
 <body>
@@ -164,28 +165,28 @@
             </button>
             
             <div class="collapse navbar-collapse" id="navbarMain">
-                
-                
-                <ul class="navbar-nav">
+                <ul class="navbar-nav ms-auto">
                     @guest
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('login') }}"><i class="bi bi-person me-1"></i>Login</a>
+                        <!-- Show Login and Register buttons when not logged in -->
+                        <li class="nav-item me-2">
+                            <a class="nav-link btn btn-outline-primary btn-sm" href="{{ route('login') }}">Login</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ route('register') }}">Register</a>
+                            <a class="nav-link btn btn-primary btn-sm" href="{{ route('register') }}">Register</a>
                         </li>
                     @else
+                        <!-- Show dropdown menu when logged in -->
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
                                 <i class="bi bi-person-circle me-1"></i>{{ auth()->user()->name }}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="{{ route('orders.index') }}">My Orders</a></li>
+                                <li><a class="dropdown-item" href="{{ route('account') }}"><i class="bi bi-person me-2"></i>My Account</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <a class="dropdown-item" href="{{ route('logout') }}"
                                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                        Logout
+                                        <i class="bi bi-box-arrow-right me-2"></i>Logout
                                     </a>
                                     <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                                         @csrf
@@ -195,11 +196,13 @@
                         </li>
                     @endguest
                     <li class="nav-item">
-                        <a class="nav-link position-relative" href="{{ route('cart.index') }}">
+                        <a class="nav-link position-relative" href="{{ route('cart') }}">
                             <i class="bi bi-cart3 fs-5"></i>
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                3
-                            </span>
+                            @auth
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    {{ auth()->user()->cart->items->count() ?? 0 }}
+                                </span>
+                            @endauth
                         </a>
                     </li>
                 </ul>
@@ -224,10 +227,14 @@
                 <div class="col-6 col-lg-2">
                     <h6 class="mb-3">Account</h6>
                     <ul class="list-unstyled">
-                        <li class="mb-2"><a href="{{ route('login') }}">Login</a></li>
-                        <li class="mb-2"><a href="{{ route('register') }}">Register</a></li>
-                        <li class="mb-2"><a href="{{ route('orders.index') }}">Orders</a></li>
-                        <li class="mb-2"><a href="{{ route('cart.index') }}">Cart</a></li>
+                        @guest
+                            <li class="mb-2"><a href="{{ route('login') }}">Login</a></li>
+                            <li class="mb-2"><a href="{{ route('register') }}">Register</a></li>
+                        @else
+                            <li class="mb-2"><a href="{{ route('account') }}">My Account</a></li>
+                            <li class="mb-2"><a href="{{ route('orders') }}">Orders</a></li>
+                            <li class="mb-2"><a href="{{ route('cart') }}">Cart</a></li>
+                        @endguest
                     </ul>
                 </div>
                 <div class="col-lg-4">
@@ -256,6 +263,7 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     
+    @livewireScripts
     @stack('scripts')
 </body>
 </html>

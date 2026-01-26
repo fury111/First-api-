@@ -14,6 +14,11 @@ class Order extends Model
         'address_id',
         'order_status',
         'total_amount',
+        'estimated_delivery',
+    ];
+
+     protected $casts = [
+        'estimated_delivery' => 'datetime', // Add this line
     ];
 
     // Relationships
