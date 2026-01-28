@@ -65,8 +65,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/checkout', function () {
         return view('user.checkout');
     })->name('checkout');
-    Route::get('/order/confirmation/{id}', \App\Livewire\ConfirmationComponent::class)->name('order.confirmation');
-    Route::get('/order/confirm/{id}', [App\Http\Controllers\OrderController::class, 'show'])->name('order.confirm');
+    
+    // Order Confirmation - FIXED ROUTE
+    Route::get('/order/confirmation/{id}', function ($id) {
+        return view('user.confirmation', ['orderId' => $id]);
+    })->name('confirmation');
 
     // Order Management
     Route::get('/orders', [App\Http\Controllers\OrderController::class, 'index'])->name('orders');

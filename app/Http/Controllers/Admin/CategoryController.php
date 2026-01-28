@@ -16,6 +16,7 @@ class CategoryController extends Controller
 
     public function create()
     {
+        
         return view('admin.categoriecreate');
     }
 
@@ -95,3 +96,9 @@ class CategoryController extends Controller
         return redirect()->route('admin.categories.index')->with('success', 'Category deleted successfully!');
     }
 }
+
+
+
+
+
+        return view('admin.categoriecreate');

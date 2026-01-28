@@ -1,49 +1,62 @@
 <?php
 
-namespace App\Livewire; // Make sure this is correct
+namespace App\Livewire;
 
 use App\Models\Order;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log; // Add this
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 class ConfirmationComponent extends Component
 {
-    public $order;
-    public $orderId; // Add this public property to hold the ID if needed elsewhere
+    public $order = null; // Initialize as null
+    public $orderId;
+    public $loading = true;
+    public $error = null;
 
-    public function mount($id) // The parameter name $id must match the route placeholder {id}
+    public function mount($id)
     {
         Log::info("ConfirmationComponent: mount() called with ID: " . $id);
 
-        $this->orderId = $id; // Assign the ID to the public property
+        // Validate ID
+        if (empty($id) || !is_numeric($id)) {
+            $this->error = 'Invalid order ID provided.';
+            $this->loading = false;
+            return;
+        }
+
+        $this->orderId = (int) $id;
 
         try {
-            $this->order = Order::with(['items.product', 'address'])
+            // Load order with required relationships
+            $this->order = Order::with(['items.product', 'address', 'user'])
                 ->where('user_id', Auth::id())
-                ->findOrFail($id);
+                ->findOrFail($this->orderId);
 
             Log::info("ConfirmationComponent: Order loaded successfully. ID: " . $this->order->id);
 
-            // Convert estimated_delivery if it's a string
+            // Convert estimated_delivery if needed
             if ($this->order->estimated_delivery && !($this->order->estimated_delivery instanceof Carbon)) {
                 $this->order->estimated_delivery = Carbon::parse($this->order->estimated_delivery);
                 Log::info("ConfirmationComponent: Converted estimated_delivery to Carbon instance.");
             }
 
+            $this->loading = false;
+
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            Log::error("ConfirmationComponent: Order not found for ID: " . $id . " and user: " . Auth::id());
-            abort(404); // Or handle as needed
+            $this->error = 'Order not found or you don\'t have permission to view it.';
+            $this->loading = false;
+            Log::error("ConfirmationComponent: Order not found for ID: {$this->orderId} and user: " . Auth::id());
         } catch (\Exception $e) {
+            $this->error = 'An error occurred while loading your order.';
+            $this->loading = false;
             Log::error("ConfirmationComponent: Error loading order: " . $e->getMessage());
-            throw $e; // Re-throw to see error clearly
         }
     }
 
     public function render()
     {
-        Log::info("ConfirmationComponent: render() called for order ID: " . ($this->order->id ?? 'UNKNOWN'));
         return view('livewire.confirmation-component');
     }
 }

@@ -1,4 +1,30 @@
 <div>
+    <!-- Error State -->
+    @if($error)
+        <div class="alert alert-danger text-center mb-4">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            {{ $error }}
+        </div>
+        <div class="text-center">
+            <a href="{{ route('orders') }}" class="btn btn-outline-primary">
+                <i class="bi bi-list me-2"></i>View Your Orders
+            </a>
+        </div>
+        @return
+    @endif
+
+    <!-- Loading State -->
+    @if($loading || !$order)
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary mb-3" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-muted">Loading your order details...</p>
+        </div>
+        @return
+    @endif
+
+    <!-- SUCCESS: Order loaded - render full confirmation page -->
     <!-- Breadcrumb -->
     <div class="breadcrumb-wrapper">
         <div class="container">
@@ -73,8 +99,10 @@
                                 <td class="ps-4">
                                     <div class="d-flex align-items-center">
                                         <img src="{{ $item->product->image_path ?? 'https://placehold.co/60x60' }}" 
-                                             class="rounded me-3" alt="{{ $item->product->name }}" 
-                                             style="width: 60px; height: 60px; object-fit: cover;">
+                                             class="rounded me-3" 
+                                             alt="{{ $item->product->name }}" 
+                                             style="width: 60px; height: 60px; object-fit: cover;"
+                                             onerror="this.src='https://placehold.co/60x60?text=Not+Found'">
                                         <div>
                                             <a href="{{ route('product', $item->product->slug) }}" 
                                                class="text-decoration-none fw-semibold">
@@ -84,9 +112,9 @@
                                     </div>
                                 </td>
                                 <td class="text-center">{{ $item->quantity }}</td>
-                                <td class="text-end">${{ number_format($item->price, 2) }}</td>
+                                <td class="text-end">${{ number_format($item->price_at_time, 2) }}</td>
                                 <td class="text-end pe-4">
-                                    <strong>${{ number_format($item->quantity * $item->price, 2) }}</strong>
+                                    <strong>${{ number_format($item->quantity * $item->price_at_time, 2) }}</strong>
                                 </td>
                             </tr>
                             @endforeach
@@ -105,13 +133,15 @@
                     </div>
                     <div class="card-body">
                         <address class="mb-0">
-                            <strong>{{ $order->address->full_name }}</strong><br>
-                            {{ $order->address->address_line1 }}<br>
+                            <strong>{{ $order->address->full_name ?? 'N/A' }}</strong><br>
+                            {{ $order->address->address_line1 ?? 'N/A' }}<br>
                             @if($order->address->address_line2)
                                 {{ $order->address->address_line2 }}<br>
                             @endif
-                            {{ $order->address->city }}, {{ $order->address->state }} {{ $order->address->postal_code }}<br>
-                            {{ $order->address->country }}
+                            {{ $order->address->city ?? 'N/A' }}, 
+                            {{ $order->address->state ?? 'N/A' }} 
+                            {{ $order->address->postal_code ?? 'N/A' }}<br>
+                            {{ $order->address->country ?? 'N/A' }}
                         </address>
                     </div>
                 </div>
@@ -124,9 +154,14 @@
                         <h6 class="mb-0"><i class="bi bi-receipt me-2"></i>Order Summary</h6>
                     </div>
                     <div class="card-body">
+                        <?php
+                            $subtotal = $order->total_amount / 1.08;
+                            $tax = $order->total_amount - $subtotal;
+                        ?>
+                        
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">Subtotal</span>
-                            <span>${{ number_format($order->items->sum(function($item) { return $item->quantity * $item->price; }), 2) }}</span>
+                            <span>${{ number_format($subtotal, 2) }}</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">Shipping</span>
@@ -134,7 +169,7 @@
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">Tax</span>
-                            <span>${{ number_format($order->items->sum(function($item) { return $item->quantity * $item->price; }) * 0.08, 2) }}</span>
+                            <span>${{ number_format($tax, 2) }}</span>
                         </div>
                         <hr>
                         <div class="d-flex justify-content-between">

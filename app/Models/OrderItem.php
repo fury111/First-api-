@@ -16,6 +16,10 @@ class OrderItem extends Model
         'price_at_time',
     ];
 
+    protected $attributes = [
+        'price_at_time' => 0.00,  // Default value for price_at_time
+    ];
+
     // Relationships
     public function order()
     {

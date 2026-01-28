@@ -153,6 +153,7 @@
     @stack('styles')
 </head>
 <body>
+    
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
         <div class="container">
@@ -200,7 +201,7 @@
                             <i class="bi bi-cart3 fs-5"></i>
                             @auth
                                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                    {{ auth()->user()->cart->items->count() ?? 0 }}
+                                    {{ auth()->user()->cart?->items->count() ?? 0 }}
                                 </span>
                             @endauth
                         </a>

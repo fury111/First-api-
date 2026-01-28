@@ -192,15 +192,35 @@
     .carousel-indicators .active {
         background-color: #E67E22;
     }
+
+    /* Image Placeholder */
+    .img-placeholder {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e7f4 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #999;
+        font-size: 3rem;
+    }
 </style>
 @endpush
 
 @section('content')
-
+@auth
+    <div class="alert alert-success alert-dismissible fade show mb-5 shadow-lg" role="alert">
+        <div class="d-flex align-items-center">
+            <div class="flex-shrink-0">
+                <i class="bi bi-person-circle fs-3"></i>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h5 class="alert-heading mb-2">Welcome back, {{ auth()->user()->name }}! 🎉</h5>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+    @endauth
 <!-- Scroll Progress Bar -->
 <div class="scroll-progress"></div>
-
-
 
 <!-- Hero Carousel -->
 <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
@@ -214,10 +234,21 @@
     <div class="carousel-inner">
         @foreach($carouselProducts->take(3) as $index => $product)
         <div class="carousel-item {{ $index == 0 ? 'active' : '' }}">
-            <img src="{{ $product->image_path ?? 'https://placehold.co/1920x500/2D5A27/ffffff?text=' . urlencode($product->name) }}" 
+            <!-- FIX: Proper image path handling with fallback -->
+            @php
+                $imageUrl = $product->image_path 
+                    ? (Str::startsWith($product->image_path, ['http://', 'https://']) 
+                        ? $product->image_path 
+                        : asset('storage/' . $product->image_path))
+                    : 'https://placehold.co/1920x500/2D5A27/ffffff?text=' . urlencode($product->name);
+            @endphp
+            
+            <img src="{{ $imageUrl }}" 
                  class="d-block w-100" 
                  alt="{{ $product->name }}" 
-                 style="height: 500px; object-fit: cover;">
+                 style="height: 500px; object-fit: cover;"
+                 onerror="this.onerror=null; this.src='https://placehold.co/1920x500/2D5A27/ffffff?text={{ urlencode($product->name) }}'">
+            
             <div class="carousel-caption d-none d-md-block">
                 <span class="badge bg-primary mb-3 px-3 py-2 animate__animated animate__pulse animate__infinite">
                     Featured Product
@@ -247,21 +278,7 @@
 
 <div class="container py-5">
     <!-- Welcome Message -->
-    @auth
-    <div class="alert alert-success alert-dismissible fade show mb-5 shadow-lg" role="alert">
-        <div class="d-flex align-items-center">
-            <div class="flex-shrink-0">
-                <i class="bi bi-person-circle fs-3"></i>
-            </div>
-            <div class="flex-grow-1 ms-3">
-                <h5 class="alert-heading mb-2">Welcome back, {{ auth()->user()->name }}! 🎉</h5>
-                <p class="mb-0">You have <strong class="text-primary">500</strong> reward points available. 
-                <a href="#" class="alert-link">Redeem now</a> for exclusive discounts!</p>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    </div>
-    @endauth
+    
 
     <!-- Category Navigation Grid -->
     <section class="mb-5">
@@ -279,7 +296,6 @@
                             <i class="bi bi-basket fs-2"></i>
                         </div>
                         <h6 class="mb-0 fw-semibold text-dark">{{ $category->name }}</h6>
-                        <small class="text-muted mt-1">{{ $category->product_count ?? 0 }} items</small>
                     </div>
                 </a>
             </div>
@@ -299,12 +315,29 @@
             </a>
         </div>
         
+        
         <div class="row g-4">
             @foreach($featuredProducts as $product)
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="product-card card h-100">
                     <div class="position-relative overflow-hidden">
-                        <img src="{{ $product['image'] }}" class="card-img-top" alt="{{ $product['name'] }}">
+                        <!-- FIX: Proper image handling for featured products -->
+                        @php
+                            $featuredImage = isset($product['image']) 
+                                ? (Str::startsWith($product['image'], ['http://', 'https://']) 
+                                    ? $product['image'] 
+                                    : asset('storage/' . $product['image']))
+                                : 'https://placehold.co/300x200/e0e0e0/999999?text=No+Image';
+                        @endphp
+
+                        
+
+                        
+                        <img src="{{ $featuredImage }}" 
+                             class="card-img-top" 
+                             alt="{{ $product['name'] }}"
+                             onerror="this.onerror=null; this.src='https://placehold.co/300x200/e0e0e0/999999?text={{ urlencode($product['name']) }}'">
+                        
                         @if($loop->first)
                         <div class="product-badge">Featured</div>
                         @endif
@@ -348,7 +381,20 @@
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="product-card card h-100">
                     <div class="position-relative overflow-hidden">
-                        <img src="{{ $product['image'] }}" class="card-img-top" alt="{{ $product['name'] }}">
+                        <!-- FIX: Proper image handling for best sellers -->
+                        @php
+                            $bestSellerImage = isset($product['image']) 
+                                ? (Str::startsWith($product['image'], ['http://', 'https://']) 
+                                    ? $product['image'] 
+                                    : asset('storage/' . $product['image']))
+                                : 'https://placehold.co/300x200/e0e0e0/999999?text=No+Image';
+                        @endphp
+                        
+                        <img src="{{ $bestSellerImage }}" 
+                             class="card-img-top" 
+                             alt="{{ $product['name'] }}"
+                             onerror="this.onerror=null; this.src='https://placehold.co/300x200/e0e0e0/999999?text={{ urlencode($product['name']) }}'">
+                        
                         <div class="product-badge" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
                             Bestseller
                         </div>
@@ -393,7 +439,20 @@
                 <div class="col-6 col-md-4 col-lg-3">
                     <div class="card h-100 shadow-lg" style="border-radius: 20px; overflow: hidden;">
                         <div class="position-relative overflow-hidden">
-                            <img src="{{ $product['image'] }}" class="card-img-top" alt="{{ $product['name'] }}">
+                            <!-- FIX: Proper image handling for sale items -->
+                            @php
+                                $saleImage = isset($product['image']) 
+                                    ? (Str::startsWith($product['image'], ['http://', 'https://']) 
+                                        ? $product['image'] 
+                                        : asset('storage/' . $product['image']))
+                                    : 'https://placehold.co/300x200/e0e0e0/999999?text=No+Image';
+                            @endphp
+                            
+                            <img src="{{ $saleImage }}" 
+                                 class="card-img-top" 
+                                 alt="{{ $product['name'] }}"
+                                 onerror="this.onerror=null; this.src='https://placehold.co/300x200/e0e0e0/999999?text={{ urlencode($product['name']) }}'">
+                            
                             <div class="product-badge">
                                 SALE
                             </div>
@@ -596,6 +655,16 @@
             submitBtn.disabled = false;
             alert('Thank you for subscribing!');
         }, 2000);
+    });
+
+    // Image error handling
+    document.querySelectorAll('img').forEach(img => {
+        img.addEventListener('error', function() {
+            if (!this.dataset.failed) {
+                this.dataset.failed = 'true';
+                this.src = 'https://placehold.co/300x200/e0e0e0/999999?text=Image+Not+Found';
+            }
+        });
     });
 </script>
 @endpush

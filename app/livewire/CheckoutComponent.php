@@ -193,7 +193,7 @@ class CheckoutComponent extends Component
 
             $this->processing = false;
 
-            return redirect()->route('order.confirmation', $order->id);
+            return redirect()->route('confirmation', $order->id);
 
         } catch (ApiErrorException $e) {
             $this->error = 'Payment verification error: ' . $e->getError()->message;
