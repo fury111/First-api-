@@ -73,7 +73,7 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="stock" class="font-weight-bold">Stock Amount</label>
-                                <input type="number" name="stock" id="stock" class="form-control @error('stock') is-invalid @enderror" placeholder="0" value="{{ old('stock', $product->stock_quantity) }}" required>
+                                <input type="number" name="stock_quantity" id="stock" class="form-control @error('stock_quantity') is-invalid @enderror" placeholder="0" value="{{ old('stock_quantity', $product->stock_quantity) }}" required>
                                 @error('stock')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

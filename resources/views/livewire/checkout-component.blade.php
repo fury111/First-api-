@@ -215,7 +215,11 @@
 
             payButton.addEventListener('click', async function() {
                 if (!@this.get('selectedAddressId')) {
-                    alert('Please select an address.');
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Address Required',
+                        text: 'Please select a delivery address.',
+                    });
                     return;
                 }
 
@@ -235,24 +239,37 @@
                 if (error) {
                     console.error('Stripe error:', error);
                     document.getElementById('payment-errors').textContent = error.message;
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Payment Failed',
+                        text: error.message,
+                    });
                     payButton.disabled = false;
                     payButton.innerHTML = '<i class="bi bi-lock me-2"></i>Pay Now';
                 } else if (paymentIntent) {
                     console.log('Payment Intent Status:', paymentIntent.status);
-                    console.log('Payment Intent ID:', paymentIntent.id);
+                    
                     if (paymentIntent.status === 'succeeded' || paymentIntent.status === 'requires_capture') {
                         // Pass the confirmed Payment Intent ID to Livewire
                         @this.call('handlePaymentSuccess', paymentIntent.id);
                     } else {
-                        // Handle other statuses if needed
+                        // Handle other statuses
                         console.warn('Payment requires further action:', paymentIntent.status);
-                        // Re-enable button or give instructions
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'Payment Status',
+                            text: 'Payment requires further action. Status: ' + paymentIntent.status,
+                        });
                         payButton.disabled = false;
                         payButton.innerHTML = '<i class="bi bi-lock me-2"></i>Pay Now';
                     }
                 } else {
                     console.error('Unexpected state after confirmPayment.');
-                    alert('An unexpected error occurred.');
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'An unexpected error occurred during payment.',
+                    });
                     payButton.disabled = false;
                     payButton.innerHTML = '<i class="bi bi-lock me-2"></i>Pay Now';
                 }

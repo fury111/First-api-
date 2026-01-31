@@ -93,7 +93,7 @@ class CheckoutComponent extends Component
             Stripe::setApiKey(env('STRIPE_SECRET'));
 
             $paymentIntent = PaymentIntent::create([
-                'amount' => (int)($this->finalTotal * 100), // Convert to cents
+                'amount' => (int) ($this->finalTotal * 100), // Convert to cents
                 'currency' => 'usd',
                 'automatic_payment_methods' => [
                     'enabled' => true,
@@ -148,9 +148,9 @@ class CheckoutComponent extends Component
 
             // Verify the status is what we expect (succeeded or requires_capture)
             if (!in_array($paymentIntent->status, ['succeeded', 'requires_capture'])) {
-                 $this->error = 'Payment status is not successful (' . $paymentIntent->status . '). Cannot process order.';
-                 $this->processing = false;
-                 return;
+                $this->error = 'Payment status is not successful (' . $paymentIntent->status . '). Cannot process order.';
+                $this->processing = false;
+                return;
             }
 
             // --- Order Creation Logic ---
@@ -181,7 +181,7 @@ class CheckoutComponent extends Component
                     'order_id' => $order->id,
                     'product_id' => $item->product_id,
                     'quantity' => $item->quantity,
-                    'price' => $item->product->price,
+                    'price_at_time' => $item->product->price,
                 ]);
 
                 $product = $item->product;

@@ -15,9 +15,10 @@ class Order extends Model
         'order_status',
         'total_amount',
         'estimated_delivery',
+        'payment_intent_id',
     ];
 
-     protected $casts = [
+    protected $casts = [
         'estimated_delivery' => 'datetime', // Add this line
     ];
 

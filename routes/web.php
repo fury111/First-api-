@@ -53,7 +53,7 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/addresses/{id}/set-default', [App\Http\Controllers\AddressController::class, 'setDefault'])->name('addresses.set-default');
 
     // Cart Management
-    Route::get('/cart', [App\Http\Controllers\CartController::class, 'index'])->name('cart');
+    Route::get('/cart', App\Livewire\Cart::class)->name('cart');
     Route::post('/cart/add', [App\Http\Controllers\CartController::class, 'add'])->name('cart.add');
     Route::post('/cart/update', [App\Http\Controllers\CartController::class, 'update'])->name('cart.update');
     Route::delete('/cart/remove/{id}', [App\Http\Controllers\CartController::class, 'remove'])->name('cart.remove');
@@ -62,10 +62,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/cart/remove-coupon', [App\Http\Controllers\CartController::class, 'removeCoupon'])->name('cart.remove-coupon');
 
     // Checkout
-    Route::get('/checkout', function () {
-        return view('user.checkout');
-    })->name('checkout');
-    
+    Route::get('/checkout', App\Livewire\CheckoutComponent::class)->name('checkout');
+
     // Order Confirmation - FIXED ROUTE
     Route::get('/order/confirmation/{id}', function ($id) {
         return view('user.confirmation', ['orderId' => $id]);
@@ -89,19 +87,17 @@ Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name
 Route::get('/', [App\Http\Controllers\HomeController::class, 'index']);
 
 Route::get('/about', function () {
-        return view('user.about');
+    return view('user.about');
 })->name('about');
 
 Route::get('/contact', function () {
-        return view('user.contact');
+    return view('user.contact');
 })->name('contact');
 
-Route::get('/deals', function () {
-        return view('user.deals');
-})->name('deals');
+Route::get('/deals', [App\Http\Controllers\HomeController::class, 'deals'])->name('deals');
 
 Route::get('/faq', function () {
-        return view('user.faq');
+    return view('user.faq');
 })->name('faq');
 
 // Category Routes
@@ -111,7 +107,7 @@ Route::get('/category/{slug}', [App\Http\Controllers\CategoryController::class, 
 // Product Routes
 Route::get('/product/{slug}', [App\Http\Controllers\ProductController::class, 'show'])->name('product');
 Route::get('/product-page', function () {
-        return view('user.product-page');
+    return view('user.product-page');
 })->name('product.page');
 
 // ========================================
@@ -132,9 +128,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Dashboard
         Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
 
-        // Product Management (Resource Routes)
-        Route::resource('products', App\Http\Controllers\Admin\ProductController::class);
-        
+        // Product Management (Refactored to Livewire)
+        Route::get('products', App\Livewire\Admin\ProductList::class)->name('products.index');
+        Route::get('products/create', App\Livewire\Admin\ProductForm::class)->name('products.create');
+        Route::get('products/{product}/edit', App\Livewire\Admin\ProductForm::class)->name('products.edit');
+
         // Category Management (Resource Routes)
         Route::resource('categories', App\Http\Controllers\Admin\CategoryController::class);
 
